@@ -1,0 +1,25 @@
+# Build plan and learning map
+
+This project doubles as the study vehicle for the Sarvam Chanakya SDE 2 JD. Each gap technology has a concrete home in the codebase, so learning it means shipping a real piece, not reading docs in the abstract.
+
+Work top to bottom. Each step is sized for roughly half a day.
+
+| # | Tech | Where it lives | What "done" looks like |
+|---|------|----------------|------------------------|
+| 1 | **Qdrant** | `src/doc_ingest_rag/rag.py` | Swap the in-memory store for a Qdrant collection; ingest a PDF and see vectors in the Qdrant dashboard (localhost:6333/dashboard). |
+| 2 | **LlamaIndex** | `src/doc_ingest_rag/ingest.py`, `rag.py` | Rebuild the pipeline with LlamaIndex `IngestionPipeline` + `VectorStoreIndex`; compare answers to the hand-rolled version. |
+| 3 | **Hybrid search + re-rank** | `rag.py` | Add BM25 sparse retrieval alongside dense, fuse scores, re-rank top-k with a cross-encoder. Measure retrieval hit-rate before/after. |
+| 4 | **gRPC** | `proto/ingest.proto`, `gateway/` | Define the service in the `.proto`, generate stubs, call the Python core from a client. |
+| 5 | **Go** | `gateway/main.go` | Implement the gRPC gateway in Go: goroutine per request, context deadlines, a simple token-bucket rate limiter. |
+| 6 | **Rust** (optional) | `workers/` (new) | Port the PDF-to-text extraction into a small Rust worker for speed; call it from Python over a queue. |
+| 7 | **K3s** | `deploy/k3s/` | Install k3s locally, apply the manifests, expose the gateway, hit it from outside the cluster. |
+
+## Notes to self (defend these in the screen)
+
+- **Qdrant vs Chroma/pgvector**: same mental model (collections, payloads, HNSW); know why you would pick Qdrant (payload filtering, quantization, horizontal scale) over pgvector (one less system, transactional with your metadata).
+- **Hybrid retrieval**: be able to say *why* dense-only misses exact-match terms (IDs, codes, names) and how sparse fixes it.
+- **gRPC vs REST**: streaming, strict contracts via protobuf, lower overhead; the cost is tooling and browser-unfriendliness.
+- **Go concurrency**: goroutines + channels + `context` for cancellation; this is the thing interviewers probe.
+- **K3s**: it is K8s with the heavy bits stripped; the manifests are identical, which is the point.
+
+Keep each step's commit message describing what you learned. That history is itself a signal.

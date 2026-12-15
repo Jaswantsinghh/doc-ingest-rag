@@ -1,0 +1,36 @@
+# LEARN.md step 7: install k3s, then `kubectl apply -f deploy/k3s/`.
+# These manifests are plain Kubernetes, which is the point: k3s runs them unchanged.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doc-ingest-core
+  labels: { app: doc-ingest-core }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: doc-ingest-core }
+  template:
+    metadata:
+      labels: { app: doc-ingest-core }
+    spec:
+      containers:
+        - name: core
+          image: doc-ingest-rag:latest   # build + import into k3s containerd
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef: { name: doc-ingest-secrets }
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: doc-ingest-core
+spec:
+  selector: { app: doc-ingest-core }
+  ports:
+    - port: 80
+      targetPort: 8000

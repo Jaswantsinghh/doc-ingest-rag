@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.idea/
+.vscode/
+# go
+gateway/bin/
+gateway/*.pb.go
+# local data
+data/
+samples/*.pdf
+!samples/.gitkeep

@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package docingest.v1;
+
+option go_package = "github.com/jaswantsinghh/doc-ingest-rag/gateway/pb;pb";
+
+// The gateway surface. LEARN.md step 4: generate stubs with protoc for both
+// Go (gateway) and Python (core), then wire them together.
+service DocIngest {
+  rpc Ingest(IngestRequest) returns (IngestReply);
+  rpc Query(QueryRequest) returns (QueryReply);
+}
+
+message IngestRequest {
+  string path = 1;
+}
+
+message IngestReply {
+  string doc_id = 1;
+  int32 chunks = 2;
+}
+
+message QueryRequest {
+  string question = 1;
+  int32 top_k = 2;
+}
+
+message Source {
+  string source = 1;
+  float score = 2;
+}
+
+message QueryReply {
+  string answer = 1;
+  repeated Source sources = 2;
+}
