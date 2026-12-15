@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .config import settings
+
 
 @dataclass
 class Chunk:
