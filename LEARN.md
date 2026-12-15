@@ -6,7 +6,7 @@ Work top to bottom. Each step is sized for roughly half a day.
 
 | # | Tech | Where it lives | What "done" looks like |
 |---|------|----------------|------------------------|
-| 1 | **Qdrant** | `src/doc_ingest_rag/rag.py` | Swap the in-memory store for a Qdrant collection; ingest a PDF and see vectors in the Qdrant dashboard (localhost:6333/dashboard). |
+| 1 | **Qdrant** ✅ | `src/doc_ingest_rag/store.py` | DONE: `QdrantStore` (collection create, payload upsert, cosine search) works embedded or against a server; tested in `tests/test_qdrant_store.py`. Next: `docker compose up qdrant` and watch vectors land in the dashboard (localhost:6333/dashboard). |
 | 2 | **LlamaIndex** | `src/doc_ingest_rag/ingest.py`, `rag.py` | Rebuild the pipeline with LlamaIndex `IngestionPipeline` + `VectorStoreIndex`; compare answers to the hand-rolled version. |
 | 3 | **Hybrid search + re-rank** | `rag.py` | Add BM25 sparse retrieval alongside dense, fuse scores, re-rank top-k with a cross-encoder. Measure retrieval hit-rate before/after. |
 | 4 | **gRPC** | `proto/ingest.proto`, `gateway/` | Define the service in the `.proto`, generate stubs, call the Python core from a client. |

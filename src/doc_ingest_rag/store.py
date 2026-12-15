@@ -57,18 +57,84 @@ class InMemoryStore(VectorStore):
 
 
 class QdrantStore(VectorStore):
-    """LEARN.md step 1: implement me.
+    """Qdrant-backed store (LEARN.md step 1).
 
-    Create the collection, upsert points with the chunk text in the payload, and
-    search with `client.search(...)`. Then flip `get_store()` to return this.
+    Concepts worth internalising here:
+      - A *collection* is like a table for vectors. Every vector in it has the
+        same dimension and distance metric (we use cosine).
+      - A *point* is one row: an id, the vector, and a free-form *payload*
+        (our chunk text + metadata). Payload is what lets you filter later
+        ("only chunks from doc X"), which is a big reason to pick Qdrant.
+      - Under the hood Qdrant indexes vectors with HNSW, a graph that makes
+        nearest-neighbour search approximate but fast at scale.
+
+    The same client API works embedded (local path / :memory:) or against a
+    server, so dev, tests, and prod share one code path.
     """
 
-    def __init__(self) -> None:
-        raise NotImplementedError(
-            "QdrantStore is your first learning task, see LEARN.md step 1. "
-            "Use qdrant-client against settings.qdrant_url."
-        )
+    def __init__(self, client=None, collection: str | None = None) -> None:
+        from qdrant_client import QdrantClient
+
+        if client is not None:
+            self.client = client
+        elif settings.qdrant_path:
+            # embedded mode: no server process needed
+            self.client = QdrantClient(path=settings.qdrant_path)
+        else:
+            self.client = QdrantClient(url=settings.qdrant_url)
+        self.collection = collection or settings.qdrant_collection
+        # Fail fast so get_store() can fall back if the server is unreachable.
+        self.client.get_collections()
+
+    def _ensure_collection(self, dim: int) -> None:
+        from qdrant_client.models import Distance, VectorParams
+
+        if not self.client.collection_exists(self.collection):
+            self.client.create_collection(
+                self.collection,
+                vectors_config=VectorParams(size=dim, distance=Distance.COSINE),
+            )
+
+    def upsert(self, chunks: list[Chunk]) -> None:
+        if not chunks:
+            return
+        from qdrant_client.models import PointStruct
+
+        self._ensure_collection(len(chunks[0].embedding))
+        points = [
+            PointStruct(
+                id=c.id,  # a UUID string; Qdrant accepts UUIDs or unsigned ints
+                vector=c.embedding,
+                payload={"text": c.text, "doc_id": c.doc_id, "source": c.source},
+            )
+            for c in chunks
+        ]
+        self.client.upsert(self.collection, points=points)
+
+    def search(self, query_embedding: list[float], top_k: int = 5) -> list[tuple[Chunk, float]]:
+        if not self.client.collection_exists(self.collection):
+            return []
+        hits = self.client.query_points(
+            self.collection, query=query_embedding, limit=top_k, with_payload=True
+        ).points
+        results = []
+        for p in hits:
+            pl = p.payload or {}
+            chunk = Chunk(
+                id=str(p.id),
+                text=pl.get("text", ""),
+                doc_id=pl.get("doc_id", ""),
+                source=pl.get("source", ""),
+            )
+            results.append((chunk, float(p.score)))
+        return results
 
 
 def get_store() -> VectorStore:
+    if settings.store_backend == "qdrant":
+        try:
+            return QdrantStore()
+        except Exception as exc:  # server down / client missing
+            print(f"[store] Qdrant unavailable ({exc}); using in-memory store.")
+            return InMemoryStore()
     return InMemoryStore()

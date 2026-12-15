@@ -12,7 +12,12 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-4o-mini"
     embed_model: str = "text-embedding-3-small"
 
+    # Vector store. backend = "memory" | "qdrant".
+    store_backend: str = "qdrant"
     qdrant_url: str = "http://localhost:6333"
+    # If set, run Qdrant embedded (no server) at this path. ":memory:" for ephemeral.
+    # Great for dev/tests; leave empty to use qdrant_url (the Docker/prod server).
+    qdrant_path: str = ""
     qdrant_collection: str = "documents"
     database_url: str = "postgresql://postgres:postgres@localhost:5432/docingest"
 
