@@ -21,9 +21,9 @@ fastapi>=0.111
 uvicorn[standard]>=0.30
 mcp>=1.0
 
-# step 3 (hybrid search + rerank), uncomment as you implement LEARN.md
-# rank-bm25>=0.2
-# sentence-transformers>=3.0   # cross-encoder re-ranker
+# hybrid search + rerank (LEARN.md step 3, done)
+rank-bm25>=0.2
+# sentence-transformers>=3.0   # optional: real cross-encoder re-ranker (heavy, pulls torch)
 
 # dev
 pytest>=8.0
