@@ -9,8 +9,8 @@ class Settings(BaseSettings):
 
     openai_api_key: str = "sk-placeholder"
     openai_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = "gpt-4o-mini"
-    embed_model: str = "text-embedding-3-small"
+    llm_model: str = "your-chat-model"          # set to your provider's chat model in .env
+    embed_model: str = "your-embedding-model"   # set to your provider's embedding model in .env
 
     # Vector store. backend = "memory" | "qdrant".
     store_backend: str = "qdrant"
