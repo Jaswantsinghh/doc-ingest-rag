@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from mcp.server.fastmcp import FastMCP
 
-from .core import answer_query, ingest_document
+from .engine import answer_query, ingest_document
 
 mcp = FastMCP("doc-ingest-rag")
 

@@ -9,14 +9,19 @@ openai>=1.40            # also works against an Ollama / vLLM OpenAI-compatible 
 # vector store (LEARN.md step 1, done)
 qdrant-client>=1.9
 
+# llamaindex engine (LEARN.md step 2, done)
+llama-index-core>=0.11
+llama-index-vector-stores-qdrant>=0.3
+llama-index-embeddings-openai>=0.2
+llama-index-llms-openai>=0.2
+llama-index-readers-file>=0.2
+
 # api + mcp
 fastapi>=0.111
 uvicorn[standard]>=0.30
 mcp>=1.0
 
-# step 2-3 (llamaindex + hybrid), uncomment as you implement LEARN.md
-# llama-index>=0.11
-# llama-index-vector-stores-qdrant>=0.3
+# step 3 (hybrid search + rerank), uncomment as you implement LEARN.md
 # rank-bm25>=0.2
 # sentence-transformers>=3.0   # cross-encoder re-ranker
 

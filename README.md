@@ -54,7 +54,7 @@ python -m doc_ingest_rag.rag "what were the Q3 numbers?"
 
 ## Status
 
-Python core (ingestion + RAG + MCP) is functional, with a **Qdrant** vector store (embedded or server). The Go gRPC gateway, LlamaIndex, hybrid re-ranking, and K3s deploy are in progress, see [LEARN.md](LEARN.md) for the build plan and what each piece teaches.
+Ingestion + RAG run on **LlamaIndex** (IngestionPipeline + VectorStoreIndex) over a **Qdrant** store, exposed via MCP and REST; a hand-rolled engine is kept for comparison and selectable with `RAG_ENGINE`. The Go gRPC gateway, hybrid re-ranking, and K3s deploy are in progress, see [LEARN.md](LEARN.md) for the build plan and what each piece teaches.
 
 ## License
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from .core import answer_query, ingest_document
+from .engine import answer_query, ingest_document
 
 app = FastAPI(title="doc-ingest-rag")
 

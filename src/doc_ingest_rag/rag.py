@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import sys
 
-from .core import answer_query
+from .engine import answer_query
 
 
 def main() -> None:

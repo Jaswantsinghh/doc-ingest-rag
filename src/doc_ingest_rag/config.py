@@ -19,7 +19,11 @@ class Settings(BaseSettings):
     # Great for dev/tests; leave empty to use qdrant_url (the Docker/prod server).
     qdrant_path: str = ""
     qdrant_collection: str = "documents"
-    database_url: str = "postgresql://postgres:postgres@localhost:5432/docingest"
+    # Credentials come from the environment (.env), never hardcoded here.
+    database_url: str = "postgresql://localhost:5432/docingest"
+
+    # RAG engine: "llamaindex" (default) | "simple" (the hand-rolled core.py)
+    rag_engine: str = "llamaindex"
 
     chunk_size: int = 800
     chunk_overlap: int = 120

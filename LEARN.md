@@ -7,7 +7,7 @@ Work top to bottom. Each step is sized for roughly half a day.
 | # | Tech | Where it lives | What "done" looks like |
 |---|------|----------------|------------------------|
 | 1 | **Qdrant** ✅ | `src/doc_ingest_rag/store.py` | DONE: `QdrantStore` (collection create, payload upsert, cosine search) works embedded or against a server; tested in `tests/test_qdrant_store.py`. Next: `docker compose up qdrant` and watch vectors land in the dashboard (localhost:6333/dashboard). |
-| 2 | **LlamaIndex** | `src/doc_ingest_rag/ingest.py`, `rag.py` | Rebuild the pipeline with LlamaIndex `IngestionPipeline` + `VectorStoreIndex`; compare answers to the hand-rolled version. |
+| 2 | **LlamaIndex** ✅ | `src/doc_ingest_rag/llama_engine.py` | DONE: ingestion via `IngestionPipeline` (SentenceSplitter + embed -> Qdrant), query via `VectorStoreIndex.from_vector_store`; selected by `RAG_ENGINE`, with the hand-rolled `core.py` kept for comparison. Tested with MockEmbedding/MockLLM in `tests/test_llama_engine.py`. |
 | 3 | **Hybrid search + re-rank** | `rag.py` | Add BM25 sparse retrieval alongside dense, fuse scores, re-rank top-k with a cross-encoder. Measure retrieval hit-rate before/after. |
 | 4 | **gRPC** | `proto/ingest.proto`, `gateway/` | Define the service in the `.proto`, generate stubs, call the Python core from a client. |
 | 5 | **Go** | `gateway/main.go` | Implement the gRPC gateway in Go: goroutine per request, context deadlines, a simple token-bucket rate limiter. |
