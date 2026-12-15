@@ -16,10 +16,12 @@ llama-index-embeddings-openai>=0.2
 llama-index-llms-openai>=0.2
 llama-index-readers-file>=0.2
 
-# api + mcp
+# api + mcp + grpc
 fastapi>=0.111
 uvicorn[standard]>=0.30
 mcp>=1.0
+grpcio>=1.60
+grpcio-tools>=1.60          # regenerate stubs: make proto
 
 # hybrid search + rerank (LEARN.md step 3, done)
 rank-bm25>=0.2

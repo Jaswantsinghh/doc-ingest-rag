@@ -54,7 +54,7 @@ python -m doc_ingest_rag.rag "what were the Q3 numbers?"
 
 ## Status
 
-Ingestion + RAG run on **LlamaIndex** (IngestionPipeline + VectorStoreIndex) over a **Qdrant** store, exposed via MCP and REST; a hand-rolled engine is kept for comparison and selectable with `RAG_ENGINE`. Retrieval also has a **hybrid** path (dense + BM25 fused with RRF, plus an optional cross-encoder re-rank) in `hybrid.py`. The Go gRPC gateway and K3s deploy are in progress, see [LEARN.md](LEARN.md) for the build plan and what each piece teaches.
+Ingestion + RAG run on **LlamaIndex** (IngestionPipeline + VectorStoreIndex) over a **Qdrant** store, exposed via MCP and REST; a hand-rolled engine is kept for comparison and selectable with `RAG_ENGINE`. Retrieval also has a **hybrid** path (dense + BM25 fused with RRF, plus an optional cross-encoder re-rank) in `hybrid.py`. A native **gRPC server** (`grpc_server.py`) exposes Ingest/Query over a protobuf contract. The Go gRPC gateway and K3s deploy are in progress, see [LEARN.md](LEARN.md) for the build plan and what each piece teaches.
 
 ## License
 
